@@ -1,9 +1,13 @@
 import React, { useRef, useState } from 'react';
 import { FaPhone, FaEnvelope, FaLinkedin, FaGithub, FaMapMarkerAlt, FaPaperPlane } from 'react-icons/fa';
 import emailjs from '@emailjs/browser';
-import './Contact.css';
+import Split from '../components/Split';
+import Ghost from '../components/Ghost';
+import Magnetic from '../components/Magnetic';
+import { useReveal } from '../hooks/useReveal';
 
 const Contact = () => {
+    const reveal = useReveal();
     const form = useRef();
     const [status, setStatus] = useState('');
 
@@ -29,51 +33,32 @@ const Contact = () => {
     };
 
     return (
-        <section id="contact" className="section contact-section">
+        <section id="contact" className="section contact" ref={reveal}>
+      <Ghost text="HELLO" />
             <div className="container">
-                <h2 className="section-title">Get In Touch</h2>
-                <div className="contact-content">
-                    <div className="contact-info">
+                <div className="eyebrow" data-r><span>08</span> Contact</div>
+                <Split className="contact-h" text="Let's build something *worth talking about.*" />
+
+                <div className="contact-grid">
+                    <div className="contact-info" data-r>
                         <p className="contact-desc">
-                            I am currently open to new opportunities and collaborations.
-                            Whether you have a question or just want to say hi, I'll try my best to get back to you!
+                            I'm open to new opportunities and collaborations. Whether you have a question or just want to say hi, I'll get back to you.
                         </p>
-                        <div className="contact-details">
-                            <div className="contact-item">
-                                <FaPhone className="contact-icon" style={{ color: '#2ecc71' }} />
-                                <a href="tel:+916305959473">+91 6305959473</a>
-                            </div>
-                            <div className="contact-item">
-                                <FaEnvelope className="contact-icon" style={{ color: '#e74c3c' }} />
-                                <a href="mailto:saimanideep2015@gmail.com">saimanideep2015@gmail.com</a>
-                            </div>
-                            <div className="contact-item">
-                                <FaMapMarkerAlt className="contact-icon" style={{ color: '#f1c40f' }} />
-                                <span>Hyderabad, Telangana</span>
-                            </div>
-                        </div>
-                        <div className="social-links">
-                            <a href="https://www.linkedin.com/in/manideep-reddy-sripathi-585651238/" target="_blank" rel="noopener noreferrer" style={{ color: '#0077b5' }}>
-                                <FaLinkedin />
-                            </a>
-                            <a href="https://github.com/manideep2003" target="_blank" rel="noopener noreferrer" style={{ color: '#ffffff' }}>
-                                <FaGithub />
-                            </a>
+                        <a className="c-line" href="mailto:saimanideep2015@gmail.com"><FaEnvelope /> saimanideep2015@gmail.com</a>
+                        <a className="c-line" href="tel:+916305959473"><FaPhone /> +91 6305959473</a>
+                        <span className="c-line"><FaMapMarkerAlt /> Hyderabad, India → Maryland, USA</span>
+                        <div className="socials">
+                            <Magnetic><a href="https://www.linkedin.com/in/manideep-reddy-sripathi-585651238/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><FaLinkedin /></a></Magnetic>
+                            <Magnetic><a href="https://github.com/manideep2003" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub /></a></Magnetic>
                         </div>
                     </div>
 
-                    <form className="contact-form" ref={form} onSubmit={sendEmail}>
-                        <div className="form-group">
-                            <input type="text" name="user_name" placeholder="Your Name" required />
-                        </div>
-                        <div className="form-group">
-                            <input type="email" name="user_email" placeholder="Your Email" required />
-                        </div>
-                        <div className="form-group">
-                            <textarea name="message" placeholder="Your Message" rows="5" required></textarea>
-                        </div>
-                        <button type="submit" className="btn btn-primary submit-btn" disabled={status === 'sending'}>
-                            {status === 'sending' ? 'Sending...' : 'Send Message'} <FaPaperPlane />
+                    <form className="contact-form" ref={form} onSubmit={sendEmail} data-r data-delay="0.1">
+                        <label><span>Your name</span><input type="text" name="user_name" required /></label>
+                        <label><span>Your email</span><input type="email" name="user_email" required /></label>
+                        <label><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+                        <button type="submit" className="btn btn-solid" disabled={status === 'sending'}>
+                            {status === 'sending' ? 'Sending...' : 'Send message'} <FaPaperPlane />
                         </button>
                         {status === 'success' && <p className="status-msg success">Message sent successfully!</p>}
                         {status === 'error' && <p className="status-msg error">Failed to send message. Please try again.</p>}

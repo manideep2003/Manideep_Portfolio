@@ -1,15 +1,18 @@
 import React from 'react';
-import './Footer.css';
+import { FaArrowUp } from 'react-icons/fa';
+import { scrollToTarget } from '../lib/smooth';
 
-const Footer = () => {
-    return (
-        <footer className="footer">
-            <div className="container footer-container">
-                <p>Designed & Built by Manideep Reddy Sripathi</p>
-                <p className="copyright">&copy; {new Date().getFullYear()} All Rights Reserved.</p>
-            </div>
-        </footer>
-    );
-};
-
-export default Footer;
+export default function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer-big" aria-hidden="true">MANIDEEP</div>
+      <div className="container footer-row">
+        <p>Designed &amp; built by Manideep Reddy Sripathi</p>
+        <button onClick={() => scrollToTarget('#hero')} className="to-top">
+          Back to top <FaArrowUp />
+        </button>
+        <p>&copy; {new Date().getFullYear()} All rights reserved</p>
+      </div>
+    </footer>
+  );
+}

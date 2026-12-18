@@ -1,79 +1,76 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter } from 'react-router-dom';
-import PillNav from './components/PillNav';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Preloader from './components/Preloader';
+import Cursor from './components/Cursor';
+import Backdrop from './components/Backdrop';
+import Nav from './components/Nav';
+import Footer from './components/Footer';
 import Hero from './sections/Hero';
 import About from './sections/About';
-import Skills from './sections/Skills';
 import Experience from './sections/Experience';
 import Projects from './sections/Projects';
+import Skills from './sections/Skills';
 import Research from './sections/Research';
 import Achievements from './sections/Achievements';
 import Leadership from './sections/Leadership';
 import Contact from './sections/Contact';
-import Footer from './components/Footer';
+import { gsap, ScrollTrigger } from './lib/gsap';
+import { initSmooth, getLenis } from './lib/smooth';
 
-// Simple SVG Logo for PillNav
-// Simple SVG Logo for PillNav
-
-const navItems = [
-  { label: 'Home', href: '#hero' },
-  { label: 'About', href: '#about' },
-  { label: 'Work', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Contact', href: '#contact' }
-];
-
-function App() {
-  const [activeSection, setActiveSection] = useState('#hero');
+export default function App() {
+  const [ready, setReady] = useState(false);
+  const [done, setDone] = useState(false);
+  const bar = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = document.querySelectorAll('section');
-      let current = '#hero';
+    window.scrollTo(0, 0);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    const destroy = initSmooth();
+    getLenis()?.stop();
 
-      sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        if (window.scrollY >= sectionTop - 100) {
-          current = '#' + section.getAttribute('id');
-        }
-      });
-      setActiveSection(current);
+    const tween = gsap.to(bar.current, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
+    });
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
+
+    return () => {
+      window.removeEventListener('load', refresh);
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      destroy();
     };
+  }, []);
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  const onReveal = useCallback(() => setReady(true), []);
+  const onDone = useCallback(() => {
+    setDone(true);
+    getLenis()?.start();
+    ScrollTrigger.refresh();
   }, []);
 
   return (
-    <BrowserRouter>
-      <div className="App">
-        <PillNav
-          logo="/logo.svg"
-          logoAlt="Manideep Logo"
-          items={navItems}
-          activeHref={activeSection}
-          baseColor="#112240"
-          pillColor="#0a192f"
-          pillTextColor="#ccd6f6"
-          hoveredPillTextColor="#64ffda"
-          className="custom-pill-nav"
-        />
-        <main>
-          <Hero />
-          <About />
-          <Experience />
-          <Projects />
-          <Skills />
-          <Research />
-          <Achievements />
-          <Leadership />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
-    </BrowserRouter>
+    <div className="App">
+      {!done && <Preloader onReveal={onReveal} onDone={onDone} />}
+      <Cursor />
+      <div className="progress" ref={bar} />
+      <div className="ambient" aria-hidden="true"><i /><i /><i /></div>
+      <Backdrop />
+      <Nav visible={ready} />
+      <main>
+        <Hero ready={ready} />
+        <About />
+        <Experience />
+        <Projects />
+        <Skills />
+        <Research />
+        <Achievements />
+        <Leadership />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
   );
 }
-
-export default App;
